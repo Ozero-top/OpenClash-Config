@@ -1,130 +1,118 @@
-# 免去繁杂手动设置，点击进入 → → → [Clash(yaml)规则文件一键生成器](https://github.com/Ozero-top/OpenClash-Online-YAML-Generator) 
-# 喜欢折腾的可以下载配置文件 手动设置。
-## ✨ 功能特性
-- 🚀 **一键生成 YAML**：在线填写订阅地址、节点信息后，自动生成可直接导入 OpenClash 的完整 YAML 配置文件并下载。
-- 🔗 **链式代理模式**：支持「前置中转 + 独立节点」的链式代理配置，可指定起始主机 IP 自动匹配 CIDR。
-- 🌐 **自动分流代理**：支持主力 + 备用双订阅聚合，灵活配置分流策略。
-- 📥 **批量节点导入**：粘贴多行 `vless / vmess / trojan / hysteria2 / socks5` 链接即可批量解析为节点卡片。
-- 🌍 **节点归属地识别**：内置 `/api/geo-lookup` 后端代理查询节点所在国家 / 城市（解决前端直接调用 ip-api 被跨域拦截的问题），结果自动转中文。
-- 👁️ **累计访客数统计**：基于 Cloudflare KV，30 天窗口内同 IP 仅计数一次。
-- 🌐 **当前访问 IP 显示**：直接读取 Cloudflare `CF-Connecting-IP` 头，国家 / 城市信息同样转中文展示。
-- 🎨 **明暗双主题切换**：跟随系统或手动切换，配置本地缓存。
-- 🔒 **安全响应头**：所有响应统一附加安全 HTTP 头。
+# OpenClash-Config
 
----------------------------------------------------------------------------------------------------------------------------------
-#### ⚠️ 注意：在 Clash 的 [控制面板] 打开 [ZashBoard] 后手动设置 [策略组] 的 [节点] 使用模式，默认使用 [直连] 建议使用 [所有-自动] 模式！
-# OpenClash（基于Mihomo/Meta内核）配置文件 
+自用的 OpenClash（Mihomo / Meta 内核）配置与插件参数合集。分流规则由
+[Ozero-top/rulehub](https://github.com/Ozero-top/rulehub) 每 24 小时自动构建，
+配置直接引用其 raw 地址，无需手动维护规则文件。
 
-# ⚠️配置/规则文件根据我个人使用习惯修改优化
-# ⚠️请根据网络环境按需使用⚠️
+> 想快速生成属于自己的 YAML？→ [Clash(yaml) 规则文件一键生成器](https://github.com/Ozero-top/OpenClash-Online-YAML-Generator)
 
-### 1️⃣ 此套配置文件在保持丰富分流规则的同时，尽量降低路由器的处理器和内存开销<br>
+## 目录结构
 
-### 2️⃣ OpenClash系统配置文件在原基础<br>
-  ##### 加入了Github加速CDN，加快[Meta]内核和插件下载速度；<br>
-  ##### 修改节点延迟切换容差为30毫秒 (ms)<br>
-  ##### 默认打开Fake-IP运行模式TUN<br>
-  ##### IPv6流量代理 默认关闭<br>
-  
-### 3️⃣ Clash-Cloud.yaml运行配置文件保留了丰富的业务分流组：<br>
-  ##### AI 工具链：ChatGPT, Gemini, Copilot, Perplexity, Claude, Meta AI, Grok, Groq<br>
-  ##### 日常与社群：GitHub, Telegram, Reddit, WhatsApp, Facebook<br>
-  ##### 影音流媒体：YouTube, Netflix, TikTok, BiliBili, HBO, Disney, Spotify<br>
-  ##### 游戏与生产力：Steam, Nvidia, Games, Apple, Google, Microsoft<br>
-  ##### 地区分流故障转移（Fallback）：香港、台湾、日本、新加坡、韩国、美国、英国等地区 手动组/自动组  <br>
-  #### 增加国内主流银行、支付、政务及风控系统的Fake-IP过滤与强制直连规则，解决App风控误连海外问题<br>
-  #### 排除无效节点（如流量提示、过期通知、剩余流量 等占位节点）的过滤机制<br>
-  #### 保持原源码可以同时使用多个订阅URL<br>
+| 目录 | 文件 | 说明 |
+|---|---|---|
+| `01.插件参数-UCI/` | `X86架构/openclash`、`ARM64架构/openclash`、`使用说明.md` | OpenClash 插件 UCI 参数，对应路由器 `/etc/config/openclash`，决定插件**怎么启动、加载哪份 YAML** |
+| `02.备选-单订阅/` | `profile-single-sub.yaml` | 单机场订阅版，结构最简，适合兜底 / 测试 |
+| `03.备选-双订阅合并/` | `profile-dual-merged.yaml` | 两个机场的节点合并进同一策略组 |
+| `04.主配置-双机场/` | `profile-gateway-dual.yaml` | 主用配置，下载与 AI 各走一个机场；UCI 中 `config_path` 默认指向它 |
+| `05.zashboard界面美化/` | `zashboard.json`、`zashboard-fluent.json`、`README.md` | Zashboard 面板设置快照，导入即用 |
 
-# 🛠️ 使用指南
-# 
-✳️先打包下载本项目文件，OpenClash系统配置文件里面的openclash，单独下载会变成.txt后缀名，请直接删除.txt即可
-# 
-## ⑴ 替换OpenClash插件配置文件
-#### ① iStoreOS系统通过左侧菜单  [服务] - [易有云文件管理器] -  [本地文件管理器]
-#### 找到文件路径 /etc/config 直接上传 openclash 文件覆盖替换
-#### ② OpenWRT系统请通过SSH工具：MobaXterm/FinalShell 链接路由器后台
-#### 在工具左侧文件管理器 找到文件路径 /etc/config 直接上传 openclash 文件覆盖替换
-## ⚠️无SSH工具或者文件管理器插件的 可以在终端输入以下命令 在线更新
-## ⚠️注意要区分设备架构  
-### 一键下载并覆盖命令
-### 在 OpenWrt 终端中运行以下命令：
-#### X86架构设备：
-#### [GitHub直连]
+两份 `openclash` 除了默认 `config_path` 指向的配置文件名外，参数完全一致。
+三份 YAML 可互换使用，切换时改 `config_path` 或替换同名文件即可。
+
+## 配置特性
+
+- **内核**：Mihomo（Meta），运行模式 `fake-ip-tun`，TUN 栈 `mixed`，DNS 端口 `7874`，Fake-IP 段 `198.18.0.1/16`
+- **规则集**：49 / 52 个 `rule-providers`，全部指向 rulehub，统一 `format: text`，不依赖 `.mrs` 内核能力
+- **AI 工具链**：ChatGPT、Claude、Gemini、Copilot、Perplexity、Grok、Groq、Meta AI
+- **日常与社群**：GitHub、Telegram（域名 + IP）、X/Twitter、Reddit、WhatsApp、Facebook、Amazon
+- **影音流媒体**：YouTube（域名 + IP）、Netflix（域名 + IP）、Disney、HBO、Spotify、TikTok、BiliBili、Crunchyroll、Popcorn
+- **游戏平台**：Steam、Epic、EA、Blizzard、UBI、PlayStation、Nintendo、Nvidia
+- **币圈**：OKX、Bybit、Binance
+- **国内直连**：银行 / 支付 / 政务域名强制直连，`China`、`China-IP` 兜底，避免 App 风控误连海外
+- **非 CN 兜底**：`Globe` 规则集承接其余海外域名
+- **广告拦截**：`Block` 规则集统一处理广告与追踪域名
+- **DNS**：启用自定义 DNS，不追加 WAN DNS；Fake-IP 过滤配合直连规则降低误判
+- **规则自动更新**：rulehub 每日 03:00 UTC 构建，上游无变化时不产生空提交
+
+## 快速部署
+
+### 1. 替换插件参数（可选）
+
+先把现有配置备份为 `/etc/config/openclash.bak`，再按设备架构覆盖：
+
 ```bash
-curl -fL -o /etc/config/openclash "https://raw.githubusercontent.com/Ozero-top/OpenClash-Config/clash/Configuration/X86/openclash" && reload_config
-```
-#### [国内直连]
-```bash
-curl -fL -o /etc/config/openclash "https://gh.llkk.cc/https://raw.githubusercontent.com/Ozero-top/OpenClash-Config/clash/Configuration/X86/openclash" && reload_config
-```
-### 如果需要下载完成后自动重启 OpenClash 服务，可直接运行带重启的组合命令：
-#### [GitHub直连]
-```bash
-curl -fL -o /etc/config/openclash "https://raw.githubusercontent.com/Ozero-top/OpenClash-Config/clash/Configuration/X86/openclash" && reload_config && /etc/init.d/openclash restart
-```
-#### [国内直连]
-```bash
-curl -fL -o /etc/config/openclash "https://gh.llkk.cc/https://raw.githubusercontent.com/Ozero-top/OpenClash-Config/clash/Configuration/X86/openclash" && reload_config && /etc/init.d/openclash restart
-```
-### ARM64架构设备（无线路由改软路由）：
-#### [GitHub直连]
-```bash
-curl -fL -o /etc/config/openclash "https://raw.githubusercontent.com/Ozero-top/OpenClash-Config/refs/heads/clash/Configuration/arm64/openclash" && reload_config
-```
-#### [国内直连]
-```bash
-curl -fL -o /etc/config/openclash "https://gh.llkk.cc/https://raw.githubusercontent.com/Ozero-top/OpenClash-Config/refs/heads/clash/Configuration/arm64/openclash" && reload_config
-```
-### 如果需要下载完成后自动重启 OpenClash 服务，可直接运行带重启的组合命令：
-#### [GitHub直连]
-```bash
-curl -fL -o /etc/config/openclash "https://raw.githubusercontent.com/Ozero-top/OpenClash-Config/refs/heads/clash/Configuration/arm64/openclash" && reload_config && /etc/init.d/openclash restart
-```
-#### [国内直连]
-```bash
-curl -fL -o /etc/config/openclash "https://gh.llkk.cc/https://raw.githubusercontent.com/Ozero-top/OpenClash-Config/refs/heads/clash/Configuration/arm64/openclash" && reload_config && /etc/init.d/openclash restart
+# X86 软路由
+curl -fL -o /etc/config/openclash \
+  "https://raw.githubusercontent.com/Ozero-top/OpenClash-Config/main/01.%E6%8F%92%E4%BB%B6%E5%8F%82%E6%95%B0-UCI/X86%E6%9E%B6%E6%9E%84/openclash" && reload_config
+
+# ARM64（MTK / 高通 IPQ / N1 盒子 / 树莓派 / 香橙派等）
+curl -fL -o /etc/config/openclash \
+  "https://raw.githubusercontent.com/Ozero-top/OpenClash-Config/main/01.%E6%8F%92%E4%BB%B6%E5%8F%82%E6%95%B0-UCI/ARM64%E6%9E%B6%E6%9E%84/openclash" && reload_config
 ```
 
+国内网络可在 raw 地址前加 `https://gh.llkk.cc/`，需要同时重启服务时在末尾追加：
 
-## ⑵ 上传yaml运规则文件/修改机场订阅URL
-#### 免去繁杂的手动设置，访问[Clash配置文件一键生成器](https://github.com/Ozero-top/OpenClash-Online-YAML-Generator)
-#### ① 上传yaml运行配置文件
-#### 软路由系统通过左侧菜单  [服务] - [OpenClash] -  [运行状态] 选项主页
-#### 找到 [配置文件] 选项窗口 点击空白处或者点击右下方 ➕ 上传 Clash-Cloud.yaml 文件
-#### ② 修改机场订阅：
-#### 在 [OpenClash] 插件页面找到 [配置管理] 选项，
-#### 找到文件名为 Clash-Cloud.yaml 点击后面的 [编辑] 
-#### 在打开的窗口 找到如下代码：
 ```bash
-# ================================================================
-#                  🌟【使用者核心配置区域】🌟
-# ================================================================
-proxy-providers:
-  机场名称:                     # 1. 修改为自定义的机场名称
-    url: "机场订阅URL地址"       # 2. 将订阅地址填入双引号内
-........
+&& /etc/init.d/openclash restart
 ```
-#### (⚠️注：如果只有单个机场订阅，直接删除文件中“机场名称2”的整段示例代码⚠️)
-#### 替换好之后记得点击右下方的 [保存配置] ；回到 [运行状态] 选项主页，打开运行开关
-#### 开启成功后，在[运行状态]选项页的右侧 [控制面板] 选择 [zashboard] 点击打开；
-#### 根据策略组 按需选择使用！
 
-# ⚠️ 注意事项
-### 请确保你的OpenClash已启用Mihomo(Meta)内核，否则部分高级分流语法和规则集（如.mrs格式）将无法解析。 
-### 默认外部控制端口为 9090，密钥为 123456，可根据自身安全需求在基础配置中自行修改。 
-### 此套配置文件因开启运行模式为 TUN ，虽然做了优化但同样会有性能消耗
-### 建议最低配置X86架构 双核J1900 + 2GB内存 和 iStoreOS适配机型
-### ARM架构硬改软路由系统-最优配置：四核处理器+1GB内存（最低512MB内存）
-### ARM路由推荐型号：友善全系列、红米AX6000、飞利浦HY3000、斐讯N1（旁路）
-# 
-# 墙裂推荐-YIY云  [【点击进入】](https://yiy.one/register?codes=8B70FD)  - 地区测速500M/s+；千兆线路；稳定不掉速；延时低；看奈飞首选;晚高峰速度快。<br>
-# 
-# 墙裂推荐2-良心云  [【点击进入】](https://xn--9kqz23b19z.com/#/register?code=BFJnlYB0)  - 月付低至6元；年付低至72元；🚀 三网超低延迟，畅享极速网络体验；支持同时在线20台设备使用；高达3Gbps带宽，晚高峰观看8K 60fps不卡顿；解锁三大流媒体和HK电视台<br>
-# 
-# 致谢
-### ● [【liandu2024】](https://github.com/liandu2024/clash) 提供Yaml源码文件
-### ●  Clash / Mihomo / sing-box 生态项目与规则集作者 
+也可直接通过文件管理器或 SSH 上传，详见
+[01.插件参数-UCI/使用说明.md](01.插件参数-UCI/使用说明.md)。
 
+### 2. 放入 YAML 配置
 
+把 `04.主配置-双机场/profile-gateway-dual.yaml` 上传到路由器：
 
+```
+/etc/openclash/config/主配置-双机场/profile-gateway-dual.yaml
+```
+
+UCI 中对应：
+
+```
+option config_path '/etc/openclash/config/主配置-双机场/profile-gateway-dual.yaml'
+```
+
+若改用 `02` / `03` 的配置，修改 `config_path` 或替换同名文件即可。
+OpenClash Web 界面的配置列表只扫描 `config/` 平铺目录，子目录中的文件可能不显示，
+但不影响 `config_path` 直接加载。
+
+### 3. 重启并验证
+
+```bash
+/etc/init.d/openclash restart
+logread -e openclash | tail -n 50
+```
+
+- 控制面板打开 Zashboard，策略组建议选择「所有-自动」
+- 访问 rulehub 任意 raw 地址，确认返回 200
+- 用 browserleaks 检查 DNS / WebRTC 是否泄露
+
+## 规则集来源（rulehub）
+
+上游：
+
+| 代号 | 仓库 | 使用内容 |
+|---|---|---|
+| `meta` | MetaCubeX/meta-rules-dat | `geo/geosite/*.yaml`、`geo/geoip/*.yaml` |
+| `os` | 666OS/rules | `mihomo/*.txt` |
+| `ld` | liandu2024/clash | `list/*.list` |
+
+构建流程：并集 → 归一化 → 去重（DOMAIN-SUFFIX 父后缀剪枝、DOMAIN 被后缀覆盖剔除、
+CIDR 汇总合并）→ 输出 `dist/<slug>.list`。
+
+raw 基址：`https://raw.githubusercontent.com/Ozero-top/rulehub/main/dist`
+
+## 注意事项
+
+- 必须启用 **Mihomo(Meta)** 内核，否则部分规则语法无法解析
+- 默认外部控制端口 `9090`、密钥 `123456`，请按自身环境修改
+- TUN 模式有性能开销，建议 X86 双核 J1900 + 2GB 内存，或 ARM 四核 + 1GB 内存（最低 512MB）
+- 配置按个人使用习惯优化，请结合自身网络环境按需使用
+
+## 致谢
+
+- [liandu2024/clash](https://github.com/liandu2024/clash)
+- [MetaCubeX/meta-rules-dat](https://github.com/MetaCubeX/meta-rules-dat)
+- [666OS/rules](https://github.com/666OS/rules)
+- [Zashboard](https://github.com/Zephyruso/zashboard)
