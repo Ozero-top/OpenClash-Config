@@ -64,18 +64,17 @@ curl -fL -o /etc/config/openclash \
 把 `04.主配置-双机场/profile-gateway-dual.yaml` 上传到路由器：
 
 ```
-/etc/openclash/config/主配置-双机场/profile-gateway-dual.yaml
+/etc/openclash/config/profile-gateway-dual.yaml
 ```
 
 UCI 中对应：
 
 ```
-option config_path '/etc/openclash/config/主配置-双机场/profile-gateway-dual.yaml'
+option config_path '/etc/openclash/config/profile-gateway-dual.yaml'
 ```
 
 若改用 `02` / `03` 的配置，修改 `config_path` 或替换同名文件即可。
-OpenClash Web 界面的配置列表只扫描 `config/` 平铺目录，子目录中的文件可能不显示，
-但不影响 `config_path` 直接加载。
+三份 YAML 都放在 `/etc/openclash/config/` 平铺目录下，OpenClash 界面的「配置文件」列表即可看到。
 
 ### 3. 重启并验证
 
