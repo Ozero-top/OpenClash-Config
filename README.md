@@ -4,7 +4,7 @@
 [Ozero-top/rulehub](https://github.com/Ozero-top/rulehub) 每 24 小时自动构建，
 配置直接引用其 raw 地址，无需手动维护规则文件。
 
-> 想快速生成属于自己的 YAML？→ [Clash(yaml) 规则文件一键生成器](https://github.com/Ozero-top/OpenClash-Online-YAML-Generator)
+> 想快速生成属于自己的 YAML？→ [Clash(yaml) 规则文件一键生成器](https://clash.ovitor.asia/)
 
 ## 目录结构
 
