@@ -100,7 +100,11 @@ logread -e openclash | tail -n 50
 构建流程：并集 → 归一化 → 去重（DOMAIN-SUFFIX 父后缀剪枝、DOMAIN 被后缀覆盖剔除、
 CIDR 汇总合并）→ 输出 `dist/<slug>.list`。
 
-raw 基址：`https://raw.githubusercontent.com/Ozero-top/rulehub/main/dist`
+规则集加速基址（jsDelivr，三份配置均已使用）：
+`https://cdn.jsdelivr.net/gh/Ozero-top/rulehub@main/dist`
+
+备用镜像：`fastly.jsdelivr.net`、`gcore.jsdelivr.net`；原始地址为
+`https://raw.githubusercontent.com/Ozero-top/rulehub/main/dist`（国内可能无法直连）。
 
 ## 注意事项
 
