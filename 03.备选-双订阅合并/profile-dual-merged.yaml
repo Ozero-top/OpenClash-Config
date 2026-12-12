@@ -6,7 +6,7 @@
 # 节点关系：两家节点经 include-all 合并进“所有-自动/地区自动”测速池，按延迟混选；备用机场可能承载日常流量，并非主挂才切
 # 注意：两个 provider 未写 path，若订阅 URL 相同会共用 MD5 缓存文件名，建议填入不同地址
 # 测速：9 个 url-test，间隔 300s，tolerance 50（OpenClash 以 UCI 值覆盖）
-# 规则：58 条、52 个规则集（国内直连优先，含 Bank-CN 与缺失银行域名）
+# 规则：61 条、52 个规则集（国内直连优先，含 Bank-CN 与缺失银行域名）
 # ========================
 
 # 机场节点订阅
@@ -367,6 +367,7 @@ rules:
   # ── 代理优先（必须在国内直连之前，避免 CN 集误判导致直连/真实 IP 暴露）
   - DOMAIN-SUFFIX,browserleaks.com,国外
   - DOMAIN-SUFFIX,yylx.win,国外
+  - DOMAIN-SUFFIX,google.cn,国外
   - RULE-SET,Proxy / Domain,国外
 
   # ── 国内直连优先（银行/支付/局域网/中国域名 IP）─────────
@@ -376,7 +377,7 @@ rules:
   - DOMAIN-SUFFIX,pingan.com,国内
   - DOMAIN-SUFFIX,95516.com,国内
   - RULE-SET,Bank-CN / Domain,国内
-  - RULE-SET,Private / Domain,国内
+  - RULE-SET,Private / Domain,国内,no-resolve
   - RULE-SET,Direct / Domain,国内
   - RULE-SET,China / Domain,国内
   - RULE-SET,China / IP,国内,no-resolve
