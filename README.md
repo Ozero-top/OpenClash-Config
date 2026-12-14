@@ -4,20 +4,22 @@
 [Ozero-top/rulehub](https://github.com/Ozero-top/rulehub) 每 24 小时自动构建，
 配置直接引用其 raw 地址，无需手动维护规则文件。
 
-> 想快速生成属于自己的 YAML？→ [Clash(yaml) 规则文件一键生成器](https://clash.ovitor.asia/)
+> 想快速生成属于自己的 YAML？→ [Clash(yaml) 规则文件一键生成器](https://github.com/Ozero-top/OpenClash-Online-YAML-Generator)
 
 ## 目录结构
 
 | 目录 | 文件 | 说明 |
 |---|---|---|
 | `01.插件参数-UCI/` | `X86架构/openclash`、`ARM64架构/openclash`、`使用说明.md` | OpenClash 插件 UCI 参数，对应路由器 `/etc/config/openclash`，决定插件**怎么启动、加载哪份 YAML** |
-| `02.备选-单订阅/` | `profile-single-sub.yaml` | 单机场订阅版，结构最简，适合兜底 / 测试 |
+| `02.备选-单订阅/` | `profile-single-sub.yaml`、`profile-single-sub-lite.yaml` | 单机场订阅版。完整版含区域/自动分组；lite 版无中间代理组，业务组直接平铺订阅节点 + 直连/拒绝，适合节点少的机场 |
 | `03.备选-双订阅合并/` | `profile-dual-merged.yaml` | 两个机场的节点合并进同一策略组 |
-| `04.主配置-双机场/` | `profile-gateway-dual.yaml` | 主用配置，下载与 AI 各走一个机场；UCI 中 `config_path` 默认指向它 |
+| `04.主配置-双机场/` | `profile-gateway-dual.yaml`、`README.md` | 主用配置，下载与 AI 各走一个机场；UCI 中 `config_path` 默认指向它 |
 | `05.zashboard界面美化/` | `zashboard.json`、`zashboard-fluent.json`、`README.md` | Zashboard 面板设置快照，导入即用 |
+| `06.Smart/` | `profile-gateway-dual-Smart.yaml`、`openclash`、`README.md` | Smart 内核版：结构与主配置相同，配套 UCI 启用 Smart 内核并把 url-test 组运行时转换为 Smart 智能选点 |
 
 两份 `openclash` 除了默认 `config_path` 指向的配置文件名外，参数完全一致。
-三份 YAML 可互换使用，切换时改 `config_path` 或替换同名文件即可。
+`06.Smart/openclash` 为 Smart 内核专用（`core_type=Smart`、`smart_enable=1`、`auto_smart_switch=1`），与其余 UCI 不通用。
+各 YAML 可互换使用，切换时改 `config_path` 或替换同名文件即可。
 
 ## 配置特性
 
@@ -31,7 +33,7 @@
 - **国内直连**：银行 / 支付 / 政务域名强制直连，`China`、`China-IP` 兜底，避免 App 风控误连海外
 - **非 CN 兜底**：`Globe` 规则集承接其余海外域名
 - **广告拦截**：`Block` 规则集统一处理广告与追踪域名
-- **DNS**：启用自定义 DNS，不追加 WAN DNS；Fake-IP 过滤配合直连规则降低误判
+- **DNS**：自定义 DNS 的上游为境外 DoH（`8.8.8.8` / `1.1.1.1`），国内域名由 YAML 内 `nameserver-policy` 的 `geosite:cn` 走国内 DoH；不追加 WAN DNS；Fake-IP 过滤配合直连规则降低误判
 - **规则自动更新**：rulehub 每日 03:00 UTC 构建，上游无变化时不产生空提交
 
 ## 快速部署
